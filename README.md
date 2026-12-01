@@ -147,6 +147,8 @@ configuration to set that filter as appropriate. Configuration rules can enable
 | `IncludeScopes`        | `true`        | Includes active scope values, outermost first.                                     |
 | `IncludeEventId`       | `true`        | Includes nonzero numeric event IDs.                                                |
 | `IncludeThreadId`      | `true`        | Includes the managed thread ID.                                                    |
+| `IncludeTimestamp`     | `true`        | Includes the local timestamp after the program ID, if present.                     |
+| `IncludeProgramId`     | `true`        | Prefixes the message with `@p.<id>` when the SIMPL# Pro program ID tag is available. |
 
 With the standalone factory defaults, `Trace` through `Warning` go only to the
 console; `Error` and `Critical` go to both destinations. Lowering `ErrorLogMinimumLevel` maps

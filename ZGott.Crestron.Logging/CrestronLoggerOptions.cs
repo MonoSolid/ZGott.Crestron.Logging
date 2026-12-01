@@ -39,6 +39,16 @@ public class CrestronLoggerOptions
     public bool IncludeThreadId { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets whether the SIMPL# Pro program ID tag is included. Defaults to true.
+    /// </summary>
+    public bool IncludeProgramId { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether the local timestamp is included. Defaults to true.
+    /// </summary>
+    public bool IncludeTimestamp { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets whether nonzero event IDs are included. Defaults to true.
     /// </summary>
     public bool IncludeEventId { get; set; } = true;

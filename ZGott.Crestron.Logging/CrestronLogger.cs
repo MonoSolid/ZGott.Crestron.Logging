@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using Crestron.SimplSharp;
 using Microsoft.Extensions.Logging;
 
 namespace ZGott.Crestron.Logging;
@@ -154,7 +157,12 @@ public sealed class CrestronLogger : ILogger
         var eventText = options.IncludeEventId && eventId.Id != 0 ? $"#{eventId.Id} " : string.Empty;
         var category = options.IncludeCategory ? $"< {categoryName} > " : string.Empty;
 
-        yield return $"{threadText}{scopeText}{levelText}{eventText}{category}| {message}";
+        var appId = options.IncludeProgramId ? GetProgramIdTag() : null;
+        var appText = string.IsNullOrWhiteSpace(appId) ? string.Empty : $"@p.{appId} ";
+        var timeText = options.IncludeTimestamp
+            ? DateTime.Now.ToString("dd:MM:yyyy:HH:mm:ss:fff ", CultureInfo.InvariantCulture)
+            : string.Empty;
+        yield return $"{appText}{timeText}{threadText}{scopeText}{levelText}{eventText}{category}| {message}";
 
         if (exception is null) yield break;
         foreach (var line in exception
@@ -164,6 +172,9 @@ public sealed class CrestronLogger : ILogger
             yield return line;
         }
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string GetProgramIdTag() => InitialParametersClass.ProgramIDTag;
 
     private static string GetLogLevelText(LogLevel logLevel) =>
         logLevel switch

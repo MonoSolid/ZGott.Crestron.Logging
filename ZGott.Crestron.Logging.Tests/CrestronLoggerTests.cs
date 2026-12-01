@@ -15,7 +15,7 @@ public sealed class CrestronLoggerTests
         logger.LogInformation(new EventId(42), "Connected");
 
         var line = Assert.Single(output.ConsoleLines);
-        Assert.Matches(@"^@t\.[0-9]{4,} \[ Room-101 \] \[ info \] #42 < TestCategory > \| Connected$", line);
+        Assert.Matches(@"^[0-9]{2}:[0-9]{2}:[0-9]{4}:[0-9]{2}:[0-9]{2}:[0-9]{2}:[0-9]{3} @t\.[0-9]{4,} \[ Room-101 \] \[ info \] #42 < TestCategory > \| Connected$", line);
         Assert.Empty(output.ErrorLines);
         Assert.True(logger.IsEnabled(LogLevel.Trace));
         Assert.True(logger.IsEnabled(LogLevel.Debug));
@@ -56,7 +56,8 @@ public sealed class CrestronLoggerTests
             IncludeCategory = false,
             IncludeScopes = false,
             IncludeThreadId = false,
-            IncludeEventId = false
+            IncludeEventId = false,
+            IncludeTimestamp = false
         };
         var logger = CreateLogger(options, output);
         using var scope = logger.BeginScope("HiddenScope");
@@ -70,7 +71,7 @@ public sealed class CrestronLoggerTests
     public void NestedScopesAreIncludedOutermostFirst()
     {
         var output = new RecordingOutput();
-        var logger = CreateLogger(new CrestronLoggerOptions { IncludeThreadId = false }, output);
+        var logger = CreateLogger(new CrestronLoggerOptions { IncludeThreadId = false, IncludeTimestamp = false }, output);
         using var outer = logger.BeginScope("Outer");
         using var inner = logger.BeginScope("Inner");
 
@@ -219,7 +220,7 @@ public sealed class CrestronLoggerTests
             () =>
             {
                 reads++;
-                return new CrestronLoggerOptions { LogToConsole = reads == 1 };
+                return new CrestronLoggerOptions { IncludeProgramId = false, LogToConsole = reads == 1 };
             },
             () => new LoggerExternalScopeProvider(),
             output
@@ -296,6 +297,7 @@ public sealed class CrestronLoggerTests
         RecordingOutput output
     )
     {
+        options.IncludeProgramId = false;
         var scopes = new LoggerExternalScopeProvider();
         return new CrestronLogger(
             "TestCategory",
